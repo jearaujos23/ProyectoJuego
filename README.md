@@ -1,71 +1,159 @@
 # Pac-Man multijugador competitivo
 
-Proyecto integrador de **Lógica de Programación** · UIDE · Fase 3: Entorno de trabajo
+Proyecto integrador de **Lógica de Programación** · UIDE · Fase 4: Desarrollo
 
 - **Docente:** Harry Carpio
 - **Paralelo:** C
-- **Integrantes:** Joshua Garzón, Eduardo Araujo.
+- **Integrantes:** Joshua Garzón, Eduardo Araujo
 
 ## El juego
 
-Pac-Man multijugador competitivo para cinco participantes en red LAN (cliente-servidor): en cada ronda un jugador controla a Pac-Man y los otros cuatro controlan fantasmas. Cada ronda dura 300 segundos o termina cuando Pac-Man captura a los cuatro fantasmas. Los roles rotan en cada una de las cinco rondas y gana quien acumule más puntos.
+Pac-Man multijugador competitivo para cinco participantes. En cada una de las **5 rondas** un jugador es **Pac-Man** (en la ronda 1 el jugador 1, en la 2 el jugador 2, y así) y los otros cuatro son **fantasmas**.
 
-**Estado en esta fase:** código inicial. Está traducido a Python el menú (DF1) y las decisiones de validar una jugada (DF2) y terminar la ronda (DF3). La partida completa y los sockets se programan en la Fase 4.
+- Todos se mueven una casilla por turno por un laberinto de 25 x 21 con paredes.
+- Quien pisa una bolita gana **50 puntos**.
+- Pac-Man gana los **puntos de captura** (los elige el grupo al empezar) cada vez que alcanza a un fantasma.
+- Un fantasma gana **20 puntos por cada 5 segundos** que sigue vivo, y **200 puntos de bono** si sobrevive los 300 segundos de la ronda.
+- La ronda termina a los **300 segundos** o cuando Pac-Man captura a los **cuatro** fantasmas.
+- Al terminar las 5 rondas gana quien tenga más puntos; si dos o más empatan en el primer lugar, el resultado es un **empate**.
 
 ## Estructura del repositorio
 
 ```
 ProyectoJuego/
-├── juego.py         ← punto de entrada: menú que se repite hasta «Salir» (parte de DF1)
-├── game_logic.py    ← validación de la jugada (DF2) y fin de la ronda / partida (DF3)
-├── server.py        ← servidor, Jugador 1 (por ahora, un comentario)
-├── client.py        ← cliente, Jugadores 2 a 5 (por ahora, un comentario)
-├── diseno/          ← diagramas .rap de la Fase 2
+├── juego.py         ← menú y partida completa en modo local (solo input y print)
+├── game_logic.py    ← toda la lógica del juego, en funciones sin input ni print
+├── server.py        ← servidor TCP: usa las funciones de game_logic.py
+├── client.py        ← cliente TCP: envía la jugada y muestra el resultado
+├── diseno/          ← diagramas .rap de la Fase 2 (DF1, DF2, DF3)
 ├── LICENSE
 └── README.md
 ```
 
 ## Cómo ejecutarlo
 
-Requiere Python 3 (solo se usa la biblioteca estándar, no hay que instalar nada).
+Requiere Python 3 (solo se usa la biblioteca estándar; no hay que instalar nada).
+
+### Modo local (una sola computadora)
 
 ```
 python juego.py
-python game_logic.py
 ```
 
-**Pruebas rápidas** (lo que se escribe en cada pregunta):
+1. Elegir `1` en el menú.
+2. Escribir `5` como número de jugadores conectados.
+3. Elegir los puntos por captura (por ejemplo `100`).
+4. Elegir los **segundos por ciclo** (cada vez que juegan los cinco pasa ese tiempo): `300` = partida rápida (1 ciclo por ronda), `60` = media, `30` = ronda larga.
+5. En cada turno, el jugador que aparece escribe una dirección: `1` arriba, `2` abajo, `3` izquierda, `4` derecha (también valen `W`, `S`, `A`, `D`). Escribir `salir` cancela la partida y vuelve al menú.
 
-| Programa | Qué probar | Qué se espera |
-|---|---|---|
-| `juego.py` | `5` | «Opcion invalida: use 1 o 2» y vuelve a pedir la opción |
-| `juego.py` | `1` y luego `2` | Mensaje de «Jugar» y después «Salir» |
-| `game_logic.py` (DF2) | Jugador `1`, dirección `9` | «Error de formato: direccion invalida» y vuelve a pedir la jugada |
-| `game_logic.py` (DF2) | Jugador `1`, dirección `1` | «Movimiento bloqueado: pared» (la pared está en 12,9) y vuelve a pedir la jugada |
-| `game_logic.py` (DF2) | Jugador `1`, dirección `4` | «Movimiento aceptado» y posición resultante 13, 10 |
-| `game_logic.py` (DF3) | Ronda `3`, `150` s, `2` capturados | «La ronda continua» |
-| `game_logic.py` (DF3) | Ronda `3`, `0` s, `2` capturados | «FIN: se cumplieron los 300 segundos» y pasa a la ronda 4 |
-| `game_logic.py` (DF3) | Ronda `5`, `0` s, `4` capturados y puntos `10 20 30 5 0` | «GANADOR: JUGADOR 3» con 30 puntos |
-| `game_logic.py` (DF3) | Ronda `5`, `0` s, `4` capturados y puntos `10 20 20 5 0` | «EMPATE en primer lugar: desempate pendiente» |
+Si el jugador escribe algo inválido o choca con una pared, el programa avisa y **vuelve a pedir la jugada**.
 
-## Del diagrama de la Fase 2 al código
+### Modo en red (servidor y cliente)
 
-| Diagrama de la Fase 2 | Archivo y líneas | Qué cambió |
-|---|---|---|
-| DF1 · Menú «1 Jugar / 2 Salir» (RF-01) | `juego.py`, líneas 13–32 | El `Loop` de RAPTOR pasó a un `while`. El `GET menu` es `input()`. Se lee texto, así que cualquier cosa distinta de 1 y 2 («5», «x») muestra «Opcion invalida: use 1 o 2». La opción «Jugar» solo muestra un mensaje; la partida completa va en la Fase 4. |
-| DF2 · Validación de la jugada (RF-04, RF-05, RF-06) | `game_logic.py`, líneas 32–79 | Los `GET` pasaron a `input()` con una función que detecta si lo escrito no es un número (se trata como entrada inválida). Los `Selection` anidados pasaron a `if`. El estado de ejemplo (x = 12, y = 10, pared en 12,9, laberinto 25x21) se asigna al inicio de la función, como en RAPTOR. |
-| DF3 · Fin de ronda, rotación y ganador (RF-07 a RF-11) | `game_logic.py`, líneas 85–171 | Los `GET` pasaron a `input()` con validación de rangos. Los `PUT` que mostraban el número en otra línea (ronda, jugador, ganador, total) siguen igual. Se mantienen las variables sueltas `p1` a `p5`, sin listas, como en el diagrama. |
+En una terminal (o en la máquina servidor):
 
-## Video explicativo
-https://youtu.be/fMZ0FedhzzM
+```
+python server.py
+```
+
+En otra terminal (o en otra máquina de la red LAN):
+
+```
+python client.py                  # servidor en la misma máquina
+python client.py 192.168.56.10    # servidor en otra máquina
+```
+
+El cliente pide su número de jugador (1 a 5) y la dirección de cada jugada. El servidor valida la jugada con `game_logic.py` y devuelve el resultado. El puerto es el `5000` de la arquitectura de la Fase 2 (se puede cambiar: `python server.py 5050` y `python client.py 127.0.0.1 5050`).
+
+## Pruebas rápidas
+
+| Qué probar | Qué se espera |
+|---|---|
+| En el menú, escribir `5` | «Opcion invalida: use 1 o 2» y vuelve a pedir la opción |
+| Jugadores conectados: `4` | «Se necesitan cinco jugadores» y vuelve a preguntar |
+| Puntos por captura: `-3` | «Puntos de captura no pueden ser negativos» |
+| Turno del Pac-Man (ronda 1): `x` | «Error de formato: direccion invalida» y vuelve a pedir |
+| Turno del Pac-Man (ronda 1): `1` | «Movimiento bloqueado: pared» (hay una pared en 12,9) |
+| Turno de un fantasma en una esquina, yendo hacia afuera | «Movimiento rechazado: fuera del laberinto» |
+| Cualquier dirección válida | «Movimiento aceptado» y, si hay bolita, «Bolita recogida: +50 puntos» |
+| Terminar las 5 rondas | «GANADOR: JUGADOR n» o «EMPATE en primer lugar entre los jugadores …» |
+| Cliente: jugador `7` | «Error de jugador: ID no conectado» |
+
+## Funciones y diagramas de la Fase 2
+
+### game_logic.py (sin `input` ni `print`)
+
+| Función | Archivo | Recibe | Devuelve | Diagrama de la Fase 2 |
+|---|---|---|---|---|
+| `convertir_entero` | game_logic.py | texto | número entero o `None` | DF1 y DF3 (entradas numéricas) |
+| `leer_direccion` | game_logic.py | texto | dirección 1 a 4 o `None` | DF2 (validar formato) |
+| `dentro_del_laberinto` | game_logic.py | x, y | `True` o `False` | DF2 (fuera del laberinto) |
+| `es_pared` | game_logic.py | x, y | `True` o `False` | DF2 (pared) |
+| `casillas_libres` | game_logic.py | nada | lista de casillas sin pared | DF1 (bolitas) |
+| `calcular_destino` | game_logic.py | x, y, dirección | casilla destino (nx, ny) | DF2 (nx, ny) |
+| `crear_partida` | game_logic.py | valor de captura, segundos por ciclo | diccionario `estado` | DF1 (puntos y ronda en 0/1) |
+| `preparar_ronda` | game_logic.py | estado, ronda | nada (actualiza el estado) | DF1 y DF3 (rol_pacman = ronda) |
+| `jugadores_en_juego` | game_logic.py | estado | lista de jugadores que pueden mover | DF1 (vivo1 a vivo5) |
+| `nombre_rol` | game_logic.py | estado, jugador | «Pac-Man» o «Fantasma» | DF1 |
+| `validar_movimiento` | game_logic.py | estado, jugador, dirección | (aceptado, mensaje) | DF2 |
+| `aplicar_movimiento` | game_logic.py | estado, jugador, dirección | nada (mueve al jugador) | DF2 (x ← nx, y ← ny) |
+| `recoger_bolita` | game_logic.py | estado, jugador | puntos ganados (0 o 50) | DF1 (bolitas) |
+| `resolver_capturas` | game_logic.py | estado | lista de fantasmas capturados | DF1 (captura) |
+| `jugar_turno` | game_logic.py | estado, jugador, texto de dirección | (aceptado, lista de mensajes) | DF2 y DF1 (un turno completo) |
+| `avanzar_tiempo` | game_logic.py | estado | nada (resta tiempo y suma segundos vivos) | DF1 (restante, s1 a s5) |
+| `estado_de_ronda` | game_logic.py | estado | «continua», «fin_captura» o «fin_tiempo» | DF3 |
+| `puntos_por_supervivencia` | game_logic.py | segundos | puntos del fantasma | DF1 (20 por 5 s y bono de 200) |
+| `cerrar_ronda` | game_logic.py | estado | diccionario de puntos ganados por fantasma | DF1 |
+| `hay_otra_ronda` | game_logic.py | estado | `True` o `False` | DF3 (ronda < 5) |
+| `pasar_a_siguiente_ronda` | game_logic.py | estado | nada (rota el Pac-Man) | DF3 |
+| `determinar_ganador` | game_logic.py | diccionario de puntos | (mayor puntaje, lista de ganadores) | DF3 |
+| `hay_empate` | game_logic.py | lista de ganadores | `True` o `False` | DF3 (empate en primer lugar) |
+| `tablero_en_texto` | game_logic.py | estado | texto del laberinto | (presentación) |
+
+### juego.py, server.py y client.py
+
+| Función | Archivo | Recibe | Devuelve | Diagrama de la Fase 2 |
+|---|---|---|---|---|
+| `pedir_jugadores_conectados` | juego.py | nada | 5 | DF1 (conectados = 5) |
+| `pedir_valor_captura` | juego.py | nada | puntos por captura | DF1 (valor_captura ≥ 0) |
+| `pedir_segundos_por_ciclo` | juego.py | nada | segundos (5 a 300) | DF1 (segundos transcurridos) |
+| `pedir_jugada` | juego.py | estado, jugador | `True`, o `False` si escribe «salir» | DF2 (repetir hasta jugada válida) |
+| `mostrar_inicio_ronda`, `mostrar_fin_ronda`, `mostrar_ganador` | juego.py | estado o puntos | nada (imprime) | DF1 y DF3 (mensajes) |
+| `jugar_ronda` | juego.py | estado | `True`, o `False` si cancelan | DF1 (loop de la ronda) |
+| `jugar_partida` | juego.py | nada | nada | DF1 (partida completa) |
+| `main` | juego.py | nada | nada | DF1 (menú 1 Jugar / 2 Salir) |
+| `crear_socket_servidor` | server.py | puerto | socket en escucha | Arquitectura (TCP, puerto 5000) |
+| `procesar_mensaje` | server.py | estado, texto del cliente | texto de respuesta | Arquitectura (mensajes CONECTAR y MOV) |
+| `respuesta_conexion`, `respuesta_movimiento` | server.py | estado, jugador (y dirección) | texto de respuesta | Arquitectura; usa `jugar_turno` (DF2) |
+| `atender_cliente` | server.py | conexión, estado | nada | Arquitectura (recibir y enviar) |
+| `conectar`, `enviar` | client.py | ip y puerto / archivo y mensaje | archivo / respuesta | Arquitectura (conectar y enviar) |
+| `pedir_numero_jugador`, `pedir_direccion` | client.py | nada | jugador / dirección | DF2 (formato) |
+
+## Cambios desde la Fase 3
+
+- `game_logic.py` pasó de dos funciones de prueba (DF2 y DF3 con `input`) a **24 funciones sin `input` ni `print`**. El estado de la partida está en un diccionario y el laberinto en una lista de textos.
+- `juego.py` ya tiene la **partida completa**: 5 rondas, rotación del Pac-Man, bolitas, capturas, puntos por supervivencia, ganador y empate. Solo maneja el menú y la interacción.
+- `server.py` y `client.py` dejaron de ser comentarios: ahora usan sockets TCP. El servidor procesa cada jugada con `game_logic.jugar_turno`, sin repetir la lógica.
+- Se añadió el laberinto de 25 x 21 con paredes (la pared de prueba 12,9 de DF2 está incluida).
+
+## Decisiones al pasar los diagramas a un juego jugable
+
+- **Turnos:** los diagramas simulaban el tiempo con «segundos transcurridos». En el juego, cada vez que juegan todos los participantes pasa un tiempo (**segundos por ciclo**). Con 30 segundos una ronda dura 10 ciclos; con 300, un ciclo.
+- **Capturas:** solo el Pac-Man captura. Un fantasma capturado deja de jugar el resto de la ronda y no suma más segundos de supervivencia.
+- **Bolitas:** las pueden recoger el Pac-Man y los fantasmas vivos (DF1 les permite sumar puntos por bolitas).
+- **Modo en red:** el servidor atiende a un cliente a la vez y procesa sus jugadas; el ciclo completo de cinco jugadores en red queda para las siguientes fases.
+
+## Video de avance
+
+[Pegar aquí el enlace del video]
+
 ## Licencia
 
 Este proyecto se publica bajo la licencia **MIT** (archivo `LICENSE`).
 
 ## Créditos y declaración de autoría
 
-- **Autoría:** el diseño del juego, los requisitos y los diagramas RAPTOR de las Fases 1 y 2 son del equipo. El código de las Fases 3 en adelante se basa en esos diagramas.
-- **Código de terceros:** ninguno. Solo se usa la biblioteca estándar de Python.
-- **Librerías:** no hay librerías externas en esta fase.
-- **Recursos visuales:** ninguno en esta fase.
-- **Herramientas de IA:** se usó Claude para redactar el README y preparar el archivo de licencia. 
+- **Autoría:** el diseño del juego, los requisitos y los diagramas RAPTOR de las Fases 1 y 2 son del equipo.
+- **Código de terceros:** ninguno. Solo se usa la biblioteca estándar de Python (`socket`, `sys`).
+- **Recursos visuales:** ninguno; el tablero se dibuja con texto.
+- **Herramientas de IA:** se usó **Claude (Anthropic)** para traducir los diagramas DF1, DF2 y DF3 a funciones de Python, escribir `server.py`, `client.py` y este README, y proponer el laberinto de 25 x 21. El equipo revisó el código contra los diagramas de la Fase 2 y lo probó con las pruebas rápidas de este README.
