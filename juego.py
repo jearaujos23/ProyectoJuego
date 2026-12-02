@@ -1,15 +1,5 @@
-"""
-juego.py - Punto de entrada: menú y partida completa en modo local.
+# juego.py - Menú y partida completa en modo local (usa las funciones de game_logic.py)
 
-Este archivo solo maneja el menú y la interacción con los jugadores
-(input y print). Todas las reglas están en game_logic.py.
-
-  DF1: menú «1 Jugar / 2 Salir», jugadores conectados, rondas y resultado final.
-
-Ejecutar con:  python juego.py
-En cada turno se escribe una dirección: 1 arriba, 2 abajo, 3 izquierda, 4 derecha
-(también valen W, S, A, D). Escribir «salir» vuelve al menú.
-"""
 import game_logic as logica
 
 
@@ -17,7 +7,6 @@ import game_logic as logica
 # Pedir datos al usuario (cada función repite hasta recibir un valor válido)
 # ----------------------------------------------------------------------
 def pedir_jugadores_conectados():
-    """DF1: pide cuántos jugadores hay; hasta que escriban 5 no empieza la partida."""
     conectados = 0
     while conectados != len(logica.PARTICIPANTES):
         conectados = logica.convertir_entero(
@@ -30,7 +19,6 @@ def pedir_jugadores_conectados():
 
 
 def pedir_valor_captura():
-    """DF1: pide los puntos por capturar un fantasma; no pueden ser negativos."""
     while True:
         valor = logica.convertir_entero(input("Puntos por capturar un fantasma (0 o mas): "))
         if valor is not None and valor >= 0:
@@ -39,7 +27,6 @@ def pedir_valor_captura():
 
 
 def pedir_segundos_por_ciclo():
-    """Pide cuántos segundos pasan tras cada ciclo de turnos (de 5 a 300)."""
     print("Cada ronda dura 300 s. Cada vez que juegan los cinco, pasa un tiempo:")
     print("  30 = ronda larga (10 ciclos)   60 = media (5 ciclos)   300 = partida rapida (1 ciclo)")
     while True:
@@ -50,8 +37,6 @@ def pedir_segundos_por_ciclo():
 
 
 def pedir_jugada(estado, jugador):
-    """DF2: pide la dirección hasta que sea válida y la aplica.
-    Devuelve False si el jugador escribe «salir», True en cualquier otro caso."""
     rol = logica.nombre_rol(estado, jugador)
     while True:
         print()
@@ -72,14 +57,12 @@ def pedir_jugada(estado, jugador):
 # Mostrar información
 # ----------------------------------------------------------------------
 def mostrar_inicio_ronda(estado):
-    """DF1: anuncia la ronda y quién es el Pac-Man."""
     print()
     print("RONDA", estado["ronda"])
     print("Pac-Man: jugador", estado["rol_pacman"])
 
 
 def mostrar_fin_ronda(estado, resultado, ganados):
-    """DF3: explica por qué terminó la ronda y muestra los puntos."""
     if resultado == "fin_captura":
         print("FIN DE RONDA: 4 fantasmas capturados")
     else:
@@ -93,7 +76,6 @@ def mostrar_fin_ronda(estado, resultado, ganados):
 
 
 def mostrar_ganador(puntos):
-    """DF3: muestra el ganador o el empate en primer lugar."""
     mayor, ganadores = logica.determinar_ganador(puntos)
     print()
     print("CINCO RONDAS TERMINADAS")
@@ -108,8 +90,6 @@ def mostrar_ganador(puntos):
 # Partida
 # ----------------------------------------------------------------------
 def jugar_ronda(estado):
-    """DF1: repite ciclos de turnos hasta que la ronda termine.
-    Devuelve False si algún jugador escribió «salir»."""
     mostrar_inicio_ronda(estado)
     while logica.estado_de_ronda(estado) == "continua":
         for jugador in logica.jugadores_en_juego(estado):
@@ -124,7 +104,6 @@ def jugar_ronda(estado):
 
 
 def jugar_partida():
-    """DF1: prepara la partida y juega las cinco rondas. Al final muestra el ganador."""
     pedir_jugadores_conectados()
     valor_captura = pedir_valor_captura()
     segundos = pedir_segundos_por_ciclo()
@@ -143,7 +122,6 @@ def jugar_partida():
 
 
 def main():
-    """DF1: menú que se repite hasta elegir «Salir»."""
     print("DF1 - PAC-MAN MULTIJUGADOR COMPETITIVO")
     print("Simulacion local; TCP y reloj real se documentan aparte")
     opcion = ""

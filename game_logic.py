@@ -1,19 +1,4 @@
-"""
-game_logic.py - Lógica de "Pac-Man multijugador competitivo".
-
-Aquí está TODA la lógica de la partida, en funciones con una sola tarea.
-Ninguna función de este archivo usa input() ni print(): reciben datos y
-devuelven resultados. juego.py (modo local) y server.py (modo en red) importan
-estas mismas funciones, sin repetir la lógica.
-
-Los diagramas de la Fase 2 (carpeta diseno/) que se traducen aquí:
-  DF1 - partida completa: rondas, roles, puntos, ganador.
-  DF2 - validación de la jugada: jugador, formato, pared y límites.
-  DF3 - fin de la ronda: tiempo, capturas, rotación de roles y ganador.
-
-El estado de la partida vive en un diccionario (ver crear_partida) y el
-laberinto en una lista de textos (LABERINTO).
-"""
+# game_logic.py - Toda la lógica del juego, en funciones sin input ni print
 
 # ----------------------------------------------------------------------
 # Constantes del juego (valores de los diagramas de la Fase 2)
@@ -74,7 +59,6 @@ LABERINTO = [
 # Conversión de texto (la usan juego.py y client.py antes de validar)
 # ----------------------------------------------------------------------
 def convertir_entero(texto):
-    """Convierte un texto en entero; devuelve None si no es un número."""
     texto = str(texto).strip()
     if texto.lstrip("-").isdigit():
         return int(texto)
@@ -82,7 +66,6 @@ def convertir_entero(texto):
 
 
 def leer_direccion(texto):
-    """DF2 (formato): devuelve la dirección 1 a 4, o None si el texto no es válido."""
     return NOMBRES_DIRECCION.get(str(texto).strip().lower())
 
 
@@ -90,23 +73,19 @@ def leer_direccion(texto):
 # Laberinto (DF2)
 # ----------------------------------------------------------------------
 def dentro_del_laberinto(x, y):
-    """DF2: True si la casilla (x, y) está dentro de los 25x21."""
     return 1 <= x <= ANCHO and 1 <= y <= ALTO
 
 
 def es_pared(x, y):
-    """DF2: True si en (x, y) hay una pared del laberinto."""
     return LABERINTO[y - 1][x - 1] == "#"
 
 
 def casillas_libres():
-    """Lista de todas las casillas sin pared del laberinto."""
     return [(x, y) for y in range(1, ALTO + 1) for x in range(1, ANCHO + 1)
             if not es_pared(x, y)]
 
 
 def calcular_destino(x, y, direccion):
-    """DF2: casilla a la que se llegaría desde (x, y) con la dirección dada."""
     dx, dy = DIRECCIONES[direccion]
     return x + dx, y + dy
 
@@ -115,7 +94,6 @@ def calcular_destino(x, y, direccion):
 # Estado de la partida (DF1)
 # ----------------------------------------------------------------------
 def crear_partida(valor_captura, segundos_por_ciclo):
-    """DF1: crea el estado inicial: puntos en 0 y ronda 1 preparada."""
     estado = {
         "valor_captura": valor_captura,          # DF1: puntos por capturar un fantasma
         "segundos_por_ciclo": segundos_por_ciclo,  # tiempo que pasa tras cada ciclo de turnos
@@ -126,7 +104,6 @@ def crear_partida(valor_captura, segundos_por_ciclo):
 
 
 def preparar_ronda(estado, ronda):
-    """DF1/DF3: deja lista una ronda; el Pac-Man de la ronda es el jugador con ese número."""
     estado["ronda"] = ronda
     estado["rol_pacman"] = ronda
     estado["restante"] = TIEMPO_RONDA
@@ -146,14 +123,12 @@ def preparar_ronda(estado, ronda):
 
 
 def jugadores_en_juego(estado):
-    """Jugadores que pueden mover ahora: el Pac-Man y los fantasmas vivos, en orden."""
     jugadores = [estado["rol_pacman"]]
     jugadores += [jugador for jugador, vivo in estado["vivos"].items() if vivo]
     return sorted(jugadores)
 
 
 def nombre_rol(estado, jugador):
-    """Texto del rol de un jugador en la ronda actual."""
     return "Pac-Man" if jugador == estado["rol_pacman"] else "Fantasma"
 
 
@@ -161,7 +136,6 @@ def nombre_rol(estado, jugador):
 # Validación de la jugada (DF2)
 # ----------------------------------------------------------------------
 def validar_movimiento(estado, jugador, direccion):
-    """DF2: revisa jugador, formato y reglas. Devuelve (aceptado, mensaje)."""
     if jugador not in jugadores_en_juego(estado):
         return False, "Error de jugador: ID no conectado"
     if direccion not in DIRECCIONES:
@@ -179,13 +153,11 @@ def validar_movimiento(estado, jugador, direccion):
 # Efectos de un movimiento aceptado (DF1)
 # ----------------------------------------------------------------------
 def aplicar_movimiento(estado, jugador, direccion):
-    """DF2 (actualizar el estado): mueve al jugador una casilla."""
     x, y = estado["posiciones"][jugador]
     estado["posiciones"][jugador] = calcular_destino(x, y, direccion)
 
 
 def recoger_bolita(estado, jugador):
-    """DF1: si hay una bolita donde está el jugador, la quita y suma 50. Devuelve los puntos ganados."""
     casilla = estado["posiciones"][jugador]
     if casilla in estado["bolitas"]:
         estado["bolitas"].remove(casilla)
@@ -195,8 +167,6 @@ def recoger_bolita(estado, jugador):
 
 
 def resolver_capturas(estado):
-    """DF1: el Pac-Man captura a los fantasmas vivos que comparten su casilla.
-    Suma valor_captura por cada uno y devuelve la lista de capturados."""
     pacman = estado["rol_pacman"]
     capturados = [jugador for jugador, vivo in estado["vivos"].items()
                   if vivo and estado["posiciones"][jugador] == estado["posiciones"][pacman]]
@@ -208,8 +178,6 @@ def resolver_capturas(estado):
 
 
 def jugar_turno(estado, jugador, texto_direccion):
-    """Un turno completo: valida y, si es válido, mueve, recoge bolita y resuelve capturas.
-    Devuelve (aceptado, lista de mensajes)."""
     direccion = leer_direccion(texto_direccion)
     aceptado, mensaje = validar_movimiento(estado, jugador, direccion)
     if not aceptado:
@@ -228,7 +196,6 @@ def jugar_turno(estado, jugador, texto_direccion):
 # Tiempo y fin de la ronda (DF1 y DF3)
 # ----------------------------------------------------------------------
 def avanzar_tiempo(estado):
-    """DF1: pasa el tiempo de un ciclo; los fantasmas vivos suman segundos de supervivencia."""
     segundos = min(estado["segundos_por_ciclo"], estado["restante"])
     estado["restante"] -= segundos
     for jugador, vivo in estado["vivos"].items():
@@ -237,7 +204,6 @@ def avanzar_tiempo(estado):
 
 
 def estado_de_ronda(estado):
-    """DF3: devuelve "continua", "fin_captura" o "fin_tiempo"."""
     if estado["capturados"] == FANTASMAS_POR_RONDA:
         return "fin_captura"
     if estado["restante"] <= 0:
@@ -246,7 +212,6 @@ def estado_de_ronda(estado):
 
 
 def puntos_por_supervivencia(segundos):
-    """DF1: 20 puntos por cada bloque completo de 5 s, y 200 más si llegó a los 300 s."""
     puntos = (segundos // SEGUNDOS_BLOQUE) * PUNTOS_BLOQUE
     if segundos == TIEMPO_RONDA:
         puntos += BONO_SOBREVIVIR
@@ -254,7 +219,6 @@ def puntos_por_supervivencia(segundos):
 
 
 def cerrar_ronda(estado):
-    """DF1: suma a cada fantasma sus puntos de supervivencia. Devuelve {fantasma: puntos ganados}."""
     ganados = {}
     for jugador, segundos in estado["segundos"].items():
         ganados[jugador] = puntos_por_supervivencia(segundos)
@@ -263,12 +227,10 @@ def cerrar_ronda(estado):
 
 
 def hay_otra_ronda(estado):
-    """DF3: True si todavía falta alguna de las cinco rondas."""
     return estado["ronda"] < TOTAL_RONDAS
 
 
 def pasar_a_siguiente_ronda(estado):
-    """DF3: rota el rol de Pac-Man (ronda + 1) y prepara la nueva ronda."""
     preparar_ronda(estado, estado["ronda"] + 1)
 
 
@@ -276,15 +238,12 @@ def pasar_a_siguiente_ronda(estado):
 # Ganador y empate (DF3)
 # ----------------------------------------------------------------------
 def determinar_ganador(puntos):
-    """DF3: devuelve (mayor puntaje, lista de jugadores con ese puntaje).
-    Si la lista tiene más de un jugador, hay empate en primer lugar."""
     mayor = max(puntos.values())
     ganadores = [jugador for jugador in sorted(puntos) if puntos[jugador] == mayor]
     return mayor, ganadores
 
 
 def hay_empate(ganadores):
-    """DF3: True si más de un jugador comparte el primer lugar."""
     return len(ganadores) > 1
 
 
@@ -292,7 +251,6 @@ def hay_empate(ganadores):
 # Presentación del tablero (devuelve texto; quien llama decide si lo muestra)
 # ----------------------------------------------------------------------
 def tablero_en_texto(estado):
-    """Dibuja el laberinto: # pared, . bolita, P Pac-Man, 1-5 fantasmas vivos."""
     marcas = {}
     for jugador, casilla in estado["posiciones"].items():
         if jugador == estado["rol_pacman"]:

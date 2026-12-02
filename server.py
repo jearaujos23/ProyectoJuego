@@ -1,20 +1,5 @@
-"""
-server.py - Servidor de "Pac-Man multijugador competitivo" (modo en red).
+# server.py - Servidor TCP del modo en red (procesa las jugadas con game_logic.py)
 
-Qué hace (arquitectura de la Fase 2: TCP, IP 192.168.56.10, puerto 5000):
-  1. Crea el socket del servidor.
-  2. Espera la conexión de un cliente.
-  3. Recibe la jugada del cliente.
-  4. Procesa el resultado con las MISMAS funciones de game_logic.py.
-  5. Envía el resultado al cliente.
-
-Mensajes (una línea de texto cada uno):
-  cliente -> servidor   CONECTAR|J2          MOV|J2|ARRIBA        SALIR
-  servidor -> cliente   CONECTADO|...        OK|...               ERROR|...
-
-Ejecutar con:  python server.py            (puerto 5000)
-               python server.py 5050       (otro puerto)
-"""
 import socket
 import sys
 
@@ -27,7 +12,6 @@ SEGUNDOS_POR_CICLO = 30   # el reloj real de la ronda se documenta aparte
 
 
 def crear_socket_servidor(puerto):
-    """Crea el socket TCP, lo enlaza al puerto y lo deja escuchando."""
     servidor = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     servidor.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     servidor.bind((HOST, puerto))
@@ -36,14 +20,12 @@ def crear_socket_servidor(puerto):
 
 
 def leer_numero_jugador(texto):
-    """Convierte «J2» en 2; devuelve None si el texto no tiene ese formato."""
     if texto.upper().startswith("J"):
         return logica.convertir_entero(texto[1:])
     return None
 
 
 def respuesta_conexion(estado, jugador):
-    """Arma la respuesta a CONECTAR con el rol del jugador en la ronda actual."""
     if jugador not in logica.PARTICIPANTES:
         return "ERROR|Error de jugador: ID no conectado"
     return "CONECTADO|J%d|rol=%s|ronda=%d|pacman=J%d" % (
@@ -51,7 +33,6 @@ def respuesta_conexion(estado, jugador):
 
 
 def respuesta_movimiento(estado, jugador, direccion):
-    """Procesa una jugada con game_logic.jugar_turno y arma la respuesta."""
     aceptado, mensajes = logica.jugar_turno(estado, jugador, direccion)
     if not aceptado:
         return "ERROR|" + mensajes[0]
@@ -61,7 +42,6 @@ def respuesta_movimiento(estado, jugador, direccion):
 
 
 def procesar_mensaje(estado, mensaje):
-    """Interpreta una línea del cliente y devuelve la respuesta (texto)."""
     partes = mensaje.strip().split("|")
     if partes[0] == "CONECTAR" and len(partes) == 2:
         return respuesta_conexion(estado, leer_numero_jugador(partes[1]))
@@ -71,7 +51,6 @@ def procesar_mensaje(estado, mensaje):
 
 
 def atender_cliente(conexion, estado):
-    """Recibe jugadas hasta que el cliente se desconecte o envíe SALIR."""
     with conexion, conexion.makefile("rw", encoding="utf-8", newline="\n") as archivo:
         for linea in archivo:
             print("Recibido:", linea.strip())
