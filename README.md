@@ -145,7 +145,7 @@ El cliente pide su número de jugador (1 a 5) y la dirección de cada jugada. El
 
 ## Video de avance
 
-[Pegar aquí el enlace del video]
+https://drive.google.com/file/d/1ZxjDe5ByPFR4vlZe87mdnfU4-gPMKAPY/view?usp=sharing
 
 ## Licencia
 
@@ -156,4 +156,4 @@ Este proyecto se publica bajo la licencia **MIT** (archivo `LICENSE`).
 - **Autoría:** el diseño del juego, los requisitos y los diagramas RAPTOR de las Fases 1 y 2 son del equipo.
 - **Código de terceros:** ninguno. Solo se usa la biblioteca estándar de Python (`socket`, `sys`).
 - **Recursos visuales:** ninguno; el tablero se dibuja con texto.
-- **Herramientas de IA:** se usó **Claude (Anthropic)** para traducir los diagramas DF1, DF2 y DF3 a funciones de Python, escribir `server.py`, `client.py` y este README, y proponer el laberinto de 25 x 21. El equipo revisó el código contra los diagramas de la Fase 2 y lo probó con las pruebas rápidas de este README.
+- **Herramientas de IA: se usó Claude para traducir los diagramas DF1, DF2 y DF3 a funciones de Python,
